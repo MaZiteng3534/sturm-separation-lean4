@@ -1,0 +1,11 @@
+.lake/
+lake-packages/
+build/
+*.olean
+*.ilean
+*.trace
+*.c
+.DS_Store
+Thumbs.db
+.env
+*.key
