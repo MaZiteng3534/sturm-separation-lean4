@@ -22,31 +22,11 @@ continuity of `W` gives a zero inside `(a, b)`, contradicting the hypothesis.
 
 ## Repository layout
 
-|
- Path 
-|
- Content 
-|
-|
----
-|
----
-|
-|
-`MainTheorem.lean`
-|
- Formalization: definitions, 12 lemmas, 2 theorems 
-|
-|
-`RequestProject/SturmSeparation.lean`
-|
- Problem specification submitted to the prover 
-|
-|
-`paper/`
-|
- Technical report (PDF) and LaTeX source 
-|
+| Path | Content |
+|---|---|
+| `MainTheorem.lean` | Formalization: definitions, 12 lemmas, 2 theorems |
+| `RequestProject/SturmSeparation.lean` | Problem specification submitted to the prover |
+| `paper/` | Technical report (PDF) and LaTeX source |
 
 ## Paper
 
