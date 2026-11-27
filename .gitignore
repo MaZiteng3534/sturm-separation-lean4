@@ -9,3 +9,12 @@ build/
 Thumbs.db
 .env
 *.key
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.bcf
+*.fls
+*.fdb_latexmk

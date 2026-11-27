@@ -1,0 +1,972 @@
+%%%%%%%% ICML 2026 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs} % for professional tables
+\usepackage{listings}
+\usepackage{natbib}
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2026} with \usepackage[nohyperref]{icml2026} above.
+\usepackage{hyperref}
+
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for the initial blind version submitted for review:
+\usepackage{icml2026}
+
+% For preprint, use
+% \usepackage[preprint]{icml2026}
+
+% If accepted, instead use the following line for the camera-ready submission:
+% \usepackage[accepted]{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+
+% if you use cleveref..
+\usepackage[capitalize,noabbrev]{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Todonotes is useful during development; simply uncomment the next line
+%    and comment out the line below the next line to turn off comments
+%\usepackage[disable,textsize=tiny]{todonotes}
+\usepackage[textsize=tiny]{todonotes}
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+
+\def\lstlanguagefiles{lstlean}
+\definecolor{keywordcolor}{rgb}{0.7, 0.1, 0.1}   % red
+\definecolor{tacticcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{commentcolor}{rgb}{0.4, 0.4, 0.4}   % grey
+\definecolor{symbolcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{sortcolor}{rgb}{0.1, 0.5, 0.1}      % green
+\definecolor{attributecolor}{rgb}{0.7, 0.1, 0.1} % red
+
+\icmltitlerunning{An AI-Assisted Formalization of the Sturm Separation Theorem in Lean 4}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{An AI-Assisted Formalization of the Sturm Separation Theorem in Lean 4}
+
+  % It is OKAY to include author information, even for blind submissions: the
+  % style file will automatically remove it for you unless you've provided
+  % the [accepted] option to the icml2026 package.
+
+  % List of affiliations: The first argument should be a (short) identifier you
+  % will use later to specify author affiliations Academic affiliations
+  % should list Department, University, City, Region, Country Industry
+  % affiliations should list Company, City, Region, Country
+
+  % You can specify symbols, otherwise they are numbered in order. Ideally, you
+  % should not use this facility. Affiliations will be numbered in order of
+  % appearance and this is the preferred way.
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Ziteng Ma}{yyy}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{yyy}{School of Science and Engineering, The Chinese University of Hong Kong, Shenzhen, China}
+
+  \icmlcorrespondingauthor{Wing Ki SHUM}{wkshum@cuhk.edu.cn}
+
+  % You may provide any keywords that you find helpful for describing your
+  % paper; these are used to populate the "keywords" metadata in the PDF but
+  % will not be shown in the document
+  \icmlkeywords{Machine Learning, ICML}
+
+  \vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column listing the
+% affiliations and the copyright notice. The command takes one argument, which
+% is text to display at the start of the footnote. The \icmlEqualContribution
+% command is standard text for equal contribution. Remove it (just {}) if you
+% do not need this facility.
+
+% Use ONE of the following lines. DO NOT remove the command.
+% If you have no special notice, KEEP empty braces:
+\printAffiliationsAndNotice{ }  % no special notice (required even if empty)
+% Or, if applicable, use the standard equal contribution text:
+% \printAffiliationsAndNotice{\icmlEqualContribution}
+
+\begin{abstract}
+ We present a complete machine-checked formalization of the Sturm Separation Theorem in Lean 4 with the assistance of the AI tool Aristotle. Our formalization makes every topological, analytic, and algebraic condition that classical proofs leave implicit explicit, including sign behavior of continuous non-vanishing functions, strict sign changes of derivatives at zeros, and non-vanishing conditions via the Wronskian. We rigorously establish both the existence and uniqueness of the exactly one zero of one linearly independent solution between any two consecutive zeros of another. This work demonstrates the feasibility of AI-assisted formalization in digitizing classical analysis with machine-verifiable rigor.
+\end{abstract}
+
+
+
+
+\section{Introduction}
+The oscillation theory of second-order linear ordinary differential equations constitutes one of the most elegant chapters of classical analysis. At its foundation lies the Sturm Separation Theorem, first appearing in Sturm's memoir \yrcite{sturm1836}, which states that 
+\begin{theorem}[Sturm Separation Theorem]
+\label{sst}
+For a homogeneous equation 
+\begin{equation*}
+y'' + p(x)y' + q(x)y = 0,
+\end{equation*}
+with continuously differentiable linearly independent solutions $y_1$ and $y_2$, it holds that between any two consecutive zeros of $y_1$ there exists exactly one zero of $y_2$.
+\end{theorem}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\textwidth]{airy_equation.pdf}
+    \caption{Two linearly independent solutions of $y'' - xy = 0$}
+    \label{fig:airy}
+\end{figure}
+This result inaugurated Sturm-Liouville theory \citep{zettl2005}, which underpins spectral analysis, eigenfunction expansions, and inverse spectral problems \citep{poschel1987,sargsjan2012}. The theorem also governs zero-crossings of bound-state wave functions in quantum mechanics \citep{reed1975}, plays a central role in comparison theory \citep{swanson1968,amrein2005}, and remains a curriculum cornerstone \citep{teschl2012}.
+
+Despite its fundamental importance, proofs in standard textbooks, such as \citep{reid1980, 
+%birkhoff1969, 
+%coddington1956, 
+hartman2002} rely on implicit assumptions that deserve closer scrutiny. These expositions appeal to the non-vanishing of the Wronskian and the intermediate value property without fully articulating the topological preconditions for each inference step. For instance, the assertion that a continuous function with no zeros in an open interval must be strictly of one sign is often used tacitly. The assumption that a derivative at a zero is non-zero, essential for local nodal behavior, is sometimes left implicit. Similarly, the construction of points where $y_2$ takes opposite signs depends on sign relationships among derivatives and Wronskian values that are not always spelled out. These gaps arise not from error but from a proof-writing tradition that privileges conceptual clarity over machine-checkable precision, leaving dozens of small lemmas unspoken \citep{ince1956,hille1969,swanson1968}.
+
+Interactive theorem proving (ITP) eliminates such gaps entirely: every claim is expressed in a formal language and verified by a trusted kernel, ensuring no inferential step is admitted without justification. Lean \citep{lean} has emerged as a powerful platform, combining dependent types with efficient automation. Its mathematical library, Mathlib \yrcite{mathlib2020}, spans algebra, analysis, topology, and number theory, enabling projects from Fermat's Last Theorem for exponent 3 \citep{monticone2024} to constructive quantum field theory \citep{douglas2026}. Related efforts have formalized ordinary differential equations and initial value problems in Isabelle/HOL \citep{odeafp}. Nevertheless, as \citet{avigad2024} observes, formalizing even well-understood mathematics remains labor-intensive, creating a bottleneck in the digitalization of proofs.
+
+Artificial intelligence offers a promising remedy. Large language models and AI coding assistants can suggest lemma statements, generate proof tactics, and translate between informal reasoning and formal syntax. Automatic textbook formalization \citep{gloeckle2026automatictextbookformalization} has accelerated transcription of mathematical prose, while tools like Sledgehammer \citep{blanchette2013} bridge human-directed strategy and machine-verified derivations. In the present work, all formal proofs and lemmas were generated with the assistance of Aristotle \citep{achim2025aristotleimolevelautomatedtheorem}, an AI coding assistant for Lean 4 theorem proving. Aristotle was employed interactively to suggest proof strategies and formalize the analytical and topological arguments, while the human authors supervised the overall architecture, verified each lemma statement, and refined the AI-generated scripts.
+
+\paragraph{Contributions.} This paper presents a complete formalization of the Sturm Separation Theorem in Lean 4. Our contributions are threefold: (1)~a fully machine-checked proof of existence and uniqueness of a zero of $y_2$ between consecutive zeros of $y_1$, with every topological, analytic, and algebraic condition made explicit and verified by Lean's kernel; (2)~formalization of the complete chain of supporting results treated implicitly in traditional expositions; and (3)~demonstration of an AI-assisted formalization methodology where AI tools automate routine obligations while the mathematician retains architectural oversight.
+
+\paragraph{Paper Organization.} The remainder is organized as follows. Section~\ref{sec:Definitions and Preliminaries} reviews mathematical background on second-order linear ODEs, the Wronskian, and consecutive zeros.Section~\ref{sec:hpsst} demonstrates a traditional handwritten proof and points out the key implicit assumptions. Section~\ref{sec:Lemmas} presents the auxiliary lemmas formalized in Lean 4. Section~\ref{sec:sst} gives the formal proof of the Sturm Separation Theorem.
+
+\section{Definitions and Preliminaries}
+\label{sec:Definitions and Preliminaries}
+In this section, we formalize the definitions of the Wronskian determinant and the key structure of Sturm Separation Theorem. 
+\begin{definition}[Wronskian]
+\label{def:Wronskian}
+For two differentiable functions $f(x)$ and $g(x)$, their \textbf{Wronskian}, denoted as $W(f, g)$, is defined as:
+\begin{equation}
+    W(f, g)(x) = \begin{vmatrix} 
+        f(x) & g(x) \\ 
+        f'(x) & g'(x) 
+    \end{vmatrix} = f(x)g'(x) - g(x)f'(x)
+\end{equation}
+\end{definition}
+We use the following equivalent condition for linear independence of two functions as an axiom for our proof:
+\begin{equation}
+    y_1 \text{,} y_2 \text{ linearly independent} \iff \forall x, W(y_1, y_2)(x) \neq 0
+\end{equation}
+This determinant is represented by a real-valued function in Lean:
+\begin{lstlisting}[language=Lean, frame=single]
+def wronskian (f g : ℝ → ℝ) (t : ℝ) : ℝ :=
+  f t * deriv g t - g t * deriv f t
+\end{lstlisting}
+\begin{definition}[HasConsecutiveZeros]
+\label{def:HasConsecutiveZeros}
+For a continuous real-valued function $f(x)$ at an open interval $(a, b)$ with 
+\begin{equation}
+  f(a) = f(b) = 0
+\end{equation}
+say $f$ \textbf{has consecutive zeros at a and b} if 
+\begin{equation}
+  \forall x \in (a, b), f(x) \neq 0
+\end{equation}
+\end{definition}
+We represent this relationship of zeros of function through a structure in Lean:
+\begin{lstlisting}[language=Lean, frame=single]
+structure HasConsecutiveZerosAt (f : ℝ → ℝ) (a b : ℝ) : Prop where
+  lt : a < b
+  zero_left : f a = 0
+  zero_right : f b = 0
+  no_zeros : ∀ t ∈ Ioo a b, f t ≠ 0
+\end{lstlisting}
+
+\section{A Handwritten Proof of the Sturm Separation Theorem}
+\label{sec:hpsst}
+In this section, we demonstrate an informal handwritten proof of Theorem \ref{sst}, which is the basis of our formalization in Lean 4. Throughout the proof, we will point out the implicit assumptions and conditions that are often left unspoken in traditional expositions, which are made explicit in our formalization.
+\begin{proof}
+Suppose $\alpha < \beta$ are 2 consecutive zeros of $y_1$. Then 
+\begin{equation}
+y_2(\alpha), y_2(\beta) \neq 0
+\end{equation}
+Otherwise $W(\alpha) = 0$ or $W(\beta) = 0$, which contradicts the assumption that $y_1, y_2$ are linearly independent. 
+The Wronskians at these points are
+\begin{equation}
+\begin{align}
+W(\alpha) = -y_2(\alpha)y_1'(\alpha), W(\beta) = -y_2(\beta)y_1'(\beta) \\
+\implies W(\alpha)W(\beta) = y_2(\alpha)y_2(\beta) y_1'(\alpha)y_1'(\beta) 
+\end{align}
+\end{equation}
+Suppose $y_2$ has no zeros in $(\alpha, \beta)$. Given $y_2$ is continuous and cannot have zeros at the endpoints (otherwise $W(\alpha) = 0$ or $W(\beta) = 0$), we have 
+\begin{equation}
+y_2(\alpha)y_2(\beta) > 0
+\end{equation}
+Since $\alpha, \beta$ are consecutive zeros, then
+\begin{equation}
+\label{sc}
+y_1'(\alpha)y_1'(\beta) \leq 0
+\end{equation}
+Then it holds that
+\begin{equation}
+W(\alpha)W(\beta) \leq 0
+\end{equation}
+If $W(\alpha)W(\beta) < 0$, then $\exists \gamma \in (\alpha, \beta)$ such that $W(\gamma) = 0$ given that $W$ is continuous. 
+
+If $W(\alpha)W(\beta) = 0$, then $\exists \gamma = \beta$ or $\alpha$ such that $W(\gamma) = 0$.
+
+Both cases contradict the assumption that $W \neq 0$ for independent solutions. Suppose there are more than one zero of $y_2$ in $(\alpha, \beta)$. By the argument above, there would exist a zero of $y_1$ between those zeros of $y_2$ in $(\alpha, \beta)$, which is absurd (since $\alpha, \beta$ are consecutive zeros of $y_1$). 
+Hence, $y_2$ must have only one zero in $(\alpha, \beta)$.
+\end{proof}
+\begin{remark}
+The above proof relies on several implicit assumptions that are often left unspoken in traditional expositions. For instance, the Equation \ref{sc} states that the derivatives of $y_1$ at $\alpha$ and $\beta$ must have opposite signs, this is a consequence of the fact that $\alpha$ and $\beta$ are consecutive zeros of $y_1$. We might easily observe that through drawing a picture of the graph of $y_1$, but it is not a rigorous argument. In our formalization, we make this condition explicit and prove it in Lemma \ref{lemma9}.
+\end{remark}
+
+\section{Lemmas}
+\label{sec:Lemmas}
+In this section, we introduce all the lemmas we need for proving the Sturm Separation Theorem.
+\begin{lemma}
+\label{lemma1}
+For Wronskian $W(f, g)$, suppose 
+\begin{equation}
+  f(t) = 0
+\end{equation}
+for some $t \in \mathbb{R}$, then it holds that
+\begin{equation}
+    W(f, g)(t) = - g(t)f'(t)
+\end{equation}
+\begin{proof}
+Which can be done in Lean by simply simplifying the definition of Wronskian:
+\begin{lstlisting}[language=Lean, frame=single]
+lemma wronskian_at_zero_left {f g : ℝ → ℝ} {t : ℝ} (hf : f t = 0) :
+    wronskian f g t = -(g t * deriv f t) := by
+  simp [wronskian, hf]
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma2}
+For Wronskian of $f$ and $g$, it holds that
+\begin{equation}
+  \begin{split}
+    \forall x \in \mathbb{R}, W(f, g)(x) = - W(g, f)(x)
+  \end{split}
+\end{equation}
+\begin{proof}
+Which can be done in Lean by unfolding the definition of Wronskian with ring tactic:
+\begin{lstlisting}[language=Lean, frame=single]
+lemma wronskian_antisymm (f g : ℝ → ℝ) (t : ℝ) :
+    wronskian g f t = -(wronskian f g t) := by
+  unfold wronskian; ring
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma3}
+For Wronskian $W(f, g)$, suppose 
+\begin{equation}
+  f(t) = 0
+\end{equation}
+for some $t \in \mathbb{R}$, with 
+\begin{equation}
+  W(f, g)(t) \neq 0
+\end{equation}
+then obviously it must hold that  
+\begin{equation}
+  g(t) \neq 0
+\end{equation}
+\begin{proof}
+It can be done through contradicting argument in Lean, we create a hypothesis \textbf{hg} which states that
+\begin{equation}
+  g(t) = 0
+\end{equation}
+then applying $hg$ to assumptions gets a contradiction.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma ne_zero_of_wronskian_ne_zero {f g : ℝ → ℝ} {t : ℝ}
+    (hf : f t = 0) (hW : wronskian f g t ≠ 0) : g t ≠ 0 := by
+  exact fun hg => hW <| by simp [ hf, hg, wronskian ] ;
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma4}
+For Wronskian $W(f, g)$, suppose 
+\begin{equation}
+  f(t) = 0
+\end{equation}
+for some $t \in \mathbb{R}$, with 
+\begin{equation}
+  W(f, g)(t) \neq 0
+\end{equation}
+then obviously it must hold that  
+\begin{equation}
+  f'(t) \neq 0
+\end{equation}
+\begin{proof}
+The proof in Lean is same as in Lemma3.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma deriv_ne_zero_of_wronskian_ne_zero {f g : ℝ → ℝ} {t : ℝ}
+    (hf : f t = 0) (hW : wronskian f g t ≠ 0) : deriv f t ≠ 0 := by
+  exact fun hg => hW <| by simp [ hf, hg, wronskian ] ;
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma5}
+For a continuous function $f$ in open interval $(a, b)$, with 
+\begin{equation}
+  \forall x \in (a, b), f(x) \neq 0
+\end{equation}
+then it holds that either
+\begin{equation}
+  \forall x \in (a, b), f(x) > 0
+\end{equation}
+or
+\begin{equation}
+  \forall x \in (a, b), f(x) < 0
+\end{equation}
+\begin{proof}
+The proof in Lean also uses contradicting argument, we create a hypothesis \textbf{hne} that is the opposite of the result, then given the set (a, b) is connected, $f$ is a continuous mapping, the image of $f$ must also be connected, which contains $0$. Hence we obtained contradiction.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma pos_or_neg_of_no_zeros {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Ioo a b)) (hne : ∀ t ∈ Ioo a b, f t ≠ 0) :
+    (∀ t ∈ Ioo a b, 0 < f t) ∨ (∀ t ∈ Ioo a b, f t < 0) := by
+  contrapose! hne;
+  have h_ivt : IsConnected (f '' Set.Ioo a b) := by
+    exact ⟨ Set.Nonempty.image _ ⟨ _, hne.1.choose_spec.1 ⟩, isPreconnected_Ioo.image _ hf ⟩;
+  exact h_ivt.Icc_subset ( Set.mem_image_of_mem f hne.1.choose_spec.1 ) ( Set.mem_image_of_mem f hne.2.choose_spec.1 ) ⟨ hne.1.choose_spec.2, hne.2.choose_spec.2 ⟩
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma6}
+For a continuous function $f$ in closed interval $[a, b]$, with 
+\begin{equation}
+  \forall x \in [a, b], f(x) \neq 0
+\end{equation}
+Then it holds that  
+\begin{equation}
+  f(a)f(b) > 0
+\end{equation}
+\begin{proof}
+The proof in Lean is done case by case. It starts with \textbf{lt\_or\_gt\_of\_ne} which splits the problem into four cases 
+\begin{equation}
+   f(a) > 0 , f(b) > 0 
+\end{equation}
+or
+\begin{equation}
+   f(a) < 0 , f(b) < 0 
+\end{equation}
+or
+\begin{equation}
+   f(a) > 0 , f(b) < 0 
+\end{equation}
+or
+\begin{equation}
+   f(a) < 0 , f(b) > 0 
+\end{equation} 
+After that, \textbf{simp\_all} immediately resolves the two "same sign" cases as trivially satisfying the goal 
+\begin{equation}
+  f(a)f(b) > 0
+\end{equation}
+Leaving only the two "opposite sign" cases to be tackled. For each of these remaining cases, the proof applies the Intermediate Value Theorem ( \textbf{intermediate\_value\_Ioo} or its variant \textbf{intermediate\_value\_Ioo'} ) to deduce that 
+\begin{equation}
+  \exists x \in [a, b], f(x) = 0
+\end{equation}
+Given that 
+\begin{equation}
+  \forall x \in [a, b], f(x) \neq 0
+\end{equation}
+thereby allowing \textbf{False.elim} to discharge these impossible cases and confirming that the endpoints must indeed share the same sign.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma mul_pos_of_no_zeros_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Icc a b)) (hne : ∀ t ∈ Icc a b, f t ≠ 0) :
+    0 < f a * f b := by
+  cases lt_or_gt_of_ne ( hne a <| by simp +decide [ hab.le ] ) <;> cases lt_or_gt_of_ne ( hne b <| by simp +decide [ hab.le ] ) <;> simp_all +decide [ mul_pos_iff ];
+  · have h_ivt : ∃ c ∈ Set.Ioo a b, f c = 0 := by
+      apply_rules [ intermediate_value_Ioo ] ; linarith;
+      constructor <;> linarith;
+    exact False.elim <| hne _ h_ivt.choose_spec.1.1.le h_ivt.choose_spec.1.2.le h_ivt.choose_spec.2;
+  · have h_ivt : ∃ c ∈ Set.Ioo a b, f c = 0 := by
+      apply_rules [ intermediate_value_Ioo' ] ; linarith;
+      constructor <;> linarith;
+    exact False.elim <| hne _ h_ivt.choose_spec.1.1.le h_ivt.choose_spec.1.2.le h_ivt.choose_spec.2
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma7}
+For real-valued function $f$ in open interval $(a, b)$, which is differentiable at $a$, with
+\begin{equation}
+  f(a) = 0
+\label{fa0}
+\end{equation}
+and 
+\begin{equation}
+  \forall x \in (a, b), f(x) > 0
+\end{equation}
+Then it holds that  
+\begin{equation}
+  f'(a) \ge 0
+\end{equation}
+\begin{proof}
+The proof begins by establishing \textbf{h\_deriv\_def}, given $f$ differentiable at a, the left and right derivatives are equal, hence we may claim that 
+\begin{equation}
+  lim_{h \to 0^+} \frac{f(a+h) - f(a)}{h} = f'(a)
+\label{f'a}
+\end{equation}
+\textbf{le\_of\_tendsto\_of\_tendsto} states that limit preserves order, since $a + h \in (a, b)$, with the filter $\mathcal{N} [>] 0$, it holds that  
+\begin{equation}
+  \frac{f(a+h) - f(a)}{h} = \frac{f(a+h)}{h} > 0
+\label{f'a0}
+\end{equation}
+\textbf{tendsto\_const\_nhds} shows that constant sequence has the constant limit. After which the \textbf{filter\_upwards} tactic handles this inequality within the neighborhood filter, finally applies \textbf{div\_nonneg} to show the quotient and limit is non-negative.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma deriv_nonneg_of_pos_right {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hfa : f a = 0) (hdf : DifferentiableAt ℝ f a)
+    (hpos : ∀ t ∈ Ioo a b, 0 < f t) : 0 ≤ deriv f a := by
+  have h_deriv_def : Filter.Tendsto (fun h => (f (a + h) - f a) / h) (nhdsWithin 0 (Set.Ioi 0)) (nhds (deriv f a)) := by
+    simpa [ div_eq_inv_mul ] using hdf.hasDerivAt.tendsto_slope_zero_right;
+  refine' le_of_tendsto_of_tendsto tendsto_const_nhds h_deriv_def _;
+  filter_upwards [ Ioo_mem_nhdsGT_of_mem ⟨ le_rfl, sub_pos.mpr hab ⟩ ] with x hx using div_nonneg ( sub_nonneg_of_le <| by linarith [ hpos ( a + x ) ⟨ by linarith [ hx.1 ], by linarith [ hx.2 ] ⟩ ] ) hx.1.le
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma8}
+For real-valued function $f$ in open interval $(a, b)$, which is differentiable at $b$, with
+\begin{equation}
+  f(b) = 0
+\end{equation}
+and 
+\begin{equation}
+  \forall x \in (a, b), f(x) > 0
+\end{equation}
+Then it holds that  
+\begin{equation}
+  f'(b) \le 0
+\end{equation}
+\begin{proof}
+The proof uses the same strategies as the last one.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma deriv_nonpos_of_pos_left {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hfb : f b = 0) (hdf : DifferentiableAt ℝ f b)
+    (hpos : ∀ t ∈ Ioo a b, 0 < f t) : deriv f b ≤ 0 := by
+  have h_deriv_b : Filter.Tendsto (fun h => (f (b + h) - f b) / h) (nhdsWithin 0 (Set.Iio 0)) (nhds (deriv f b)) := by
+    simpa [ div_eq_inv_mul ] using hdf.hasDerivAt.tendsto_slope_zero_left;
+  exact le_of_tendsto h_deriv_b ( Filter.eventually_of_mem ( Ioo_mem_nhdsLT <| show 0 > a - b by linarith ) fun x hx => div_nonpos_of_nonneg_of_nonpos ( by linarith [ hpos ( b + x ) ⟨ by linarith [ hx.1 ], by linarith [ hx.2 ] ⟩ ] ) hx.2.le )
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma9}
+For real-valued differentiable function $f$ which has consecutive zeros at a and b, with
+\begin{equation}
+  f'(a) \ne 0, f'(b) \ne 0
+\end{equation}
+Then it holds that  
+\begin{equation}
+  f'(a)f'(b) < 0
+\end{equation}
+\begin{proof}
+The proof is done case-by-case. By definition of \textbf{HasConsecutiveZeros} and Lemma \ref{lemma5}, either
+\begin{equation}
+  \forall x \in (a, b), f(x) > 0
+\end{equation}
+or
+\begin{equation}
+  \forall x \in (a, b), f(x) < 0
+\end{equation}
+For the first case, combining Lemma \ref{lemma7} and Lemma \ref{lemma8} immediately gets the result. For the second case, we may apply Lemma \ref{lemma7} and Lemma \ref{lemma8} to $-f$ to obtain the result, the details of this proof can be found in appendix.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma deriv_prod_neg_at_consecutive_zeros {f : ℝ → ℝ} {a b : ℝ}
+    (hzeros : HasConsecutiveZerosAt f a b)
+    (hf : Differentiable ℝ f)
+    (hcont : ContinuousOn f (Ioo a b))
+    (ha : deriv f a ≠ 0) (hb : deriv f b ≠ 0) :
+    deriv f a * deriv f b < 0 := by
+  by_cases h_pos : (∀ t ∈ Set.Ioo a b, 0 < f t) ∨ (∀ t ∈ Set.Ioo a b, f t < 0);
+  ·
+    cases' h_pos with h_pos_case1 h_pos_case2;
+    ·
+      have h_deriv_a_nonneg : 0 ≤ deriv f a := by
+        apply deriv_nonneg_of_pos_right hzeros.lt hzeros.zero_left hf.differentiableAt h_pos_case1;
+      
+      have h_deriv_b_nonpos : deriv f b ≤ 0 := by
+        apply deriv_nonpos_of_pos_left hzeros.lt hzeros.zero_right hf.differentiableAt h_pos_case1;
+      exact mul_neg_of_pos_of_neg ( lt_of_le_of_ne h_deriv_a_nonneg ha.symm ) ( lt_of_le_of_ne h_deriv_b_nonpos hb );
+    ·
+      have h_deriv_a_nonpos : deriv f a ≤ 0 := by
+        sorry
+      have h_deriv_b_nonneg : deriv f b ≥ 0 := by
+        sorry
+      exact mul_neg_of_neg_of_pos ( lt_of_le_of_ne h_deriv_a_nonpos ha ) ( lt_of_le_of_ne h_deriv_b_nonneg ( Ne.symm hb ) );
+  ·
+    apply False.elim;
+    apply h_pos;
+    apply pos_or_neg_of_no_zeros hzeros.lt hcont;
+    exact hzeros.no_zeros
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma10}
+For Wronskian $W(f, g)$, suppose $f$ and $g$ are both continuously differentiable, then $W$ is continuous.
+\begin{proof}
+Obviously we may directly combine the definition of continuously differentiable and the theorem that multiplication and subtraction preserves continuity.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma continuous_wronskian {f g : ℝ → ℝ}
+    (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) :
+    Continuous (wronskian f g) := by
+  exact Continuous.sub ( Continuous.mul ( hf.continuous ) ( hg.continuous_deriv le_rfl ) ) ( Continuous.mul ( hg.continuous ) ( hf.continuous_deriv le_rfl ) )
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma11}
+For continuous function $f$ in closed interval $[a, b]$, with 
+\begin{equation}
+  f(a)f(b) < 0
+\end{equation}
+then it holds that
+\begin{equation}
+  \exists x \in (a, b), f(x) = 0
+\end{equation}
+\begin{proof}
+Two different cases are
+\begin{equation}
+  f(a) < 0, f(b) > 0, \text{ or } f(a) > 0, f(b) < 0
+\end{equation}
+Applying Intermediate Value Theorem to both cases gets our desired result.
+\begin{lstlisting}[language=Lean, frame=single]
+lemma exists_zero_of_neg_mul {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Icc a b)) (hsgn : f a * f b < 0) :
+    ∃ c ∈ Ioo a b, f c = 0 := by
+  rw [ mul_neg_iff ] at hsgn;
+  rcases hsgn with h | h <;> [ exact intermediate_value_Ioo' hab.le hf ( by aesop ) ; exact intermediate_value_Ioo hab.le hf ( by aesop ) ]
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\begin{lemma}
+\label{lemma12}
+For a continuous function $f$ in open interval $(a, b)$ which satisfies
+\begin{equation}
+  f(a) = f(b) = 0
+\end{equation}
+and
+\begin{equation}
+  \exists x \in (a, b), f(x) \ne 0
+\end{equation}
+then it holds that
+\begin{equation}
+  \exists (c, d) \subset (a, b), f  \textbf{ has consecutive zeros at c and d }
+\end{equation}
+\begin{proof}
+Let $t \in (c, d)$ with 
+\begin{equation}
+  f(t) \ne 0
+\end{equation}
+Define
+\begin{equation}
+  S = f^{-1} (\{0\}) \cup [a, t]
+\end{equation}
+Since $f$ continuous, $f^{-1} (\{0\})$ must be closed and nonempty, then $S$ is closed and bounded by $[a, t]$, $S$ \textbf{IsCompact} in $\mathbb{R}$, hence $\sup S$ is well-defined. Let
+\begin{equation}
+  c = \sup S
+\end{equation}
+It obviously satisfies 
+\begin{equation}
+  f(c) = 0
+\end{equation}
+and
+\begin{equation}
+  \forall x \in (c, t], f(x) \ne 0
+\end{equation}
+Similarly, define
+\begin{equation}
+  S = f^{-1} (\{0\}) \cup [t, b]
+\end{equation}
+with
+\begin{equation}
+  d = \inf T
+\end{equation}
+which satisfies
+\begin{equation}
+  f(d) = 0
+\end{equation}
+and
+\begin{equation}
+  \forall x \in [t, d), f(x) \ne 0
+\end{equation}
+It can be easily checked that $(c, d)$ is one of our desired interval.
+\begin{lstlisting}[language=Lean, frame=single,
+  breaklines=true, 
+  breakatwhitespace=false, 
+  columns=fullflexible,    
+  keepspaces=true,
+  basicstyle=\small\ttfamily]
+lemma exists_consecutive_zeros_between {f : ℝ → ℝ} {c₁ c₂ : ℝ}
+    (hf : Continuous f) (hlt : c₁ < c₂) (h1 : f c₁ = 0) (h2 : f c₂ = 0)
+    (hne : ∃ t ∈ Ioo c₁ c₂, f t ≠ 0) :
+    ∃ d₁ d₂, c₁ ≤ d₁ ∧ d₂ ≤ c₂ ∧ HasConsecutiveZerosAt f d₁ d₂ := by
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀ ∈ Set.Ioo c₁ c₂, f t₀ ≠ 0 := hne
+  have h_nonzero_interval : ∃ d₁ d₂, c₁ ≤ d₁ ∧ d₂ ≤ c₂ ∧ d₁ < t₀ ∧ t₀ < d₂ ∧ ∀ t ∈ Set.Ioo d₁ d₂, f t ≠ 0 ∧ f d₁ = 0 ∧ f d₂ = 0 := by
+    obtain ⟨d₁, hd₁⟩ : ∃ d₁ ∈ Set.Icc c₁ t₀, f d₁ = 0 ∧ ∀ d ∈ Set.Icc c₁ t₀, f d = 0 → d ≤ d₁ := by
+      have h_nonzero_interval : IsCompact {d ∈ Set.Icc c₁ t₀ | f d = 0} := by
+        exact CompactIccSpace.isCompact_Icc.of_isClosed_subset ( isClosed_Icc.inter ( isClosed_eq hf continuous_const ) ) fun x hx => hx.1;
+      have := h_nonzero_interval.exists_isGreatest;
+      exact Exists.elim ( this ⟨ c₁, ⟨ le_rfl, ht₀.1.1.le ⟩, h1 ⟩ ) fun x hx => ⟨ x, hx.1.1, hx.1.2, fun d hd hd' => hx.2 ⟨ hd, hd' ⟩ ⟩;
+    obtain ⟨d₂, hd₂⟩ : ∃ d₂ ∈ Set.Icc t₀ c₂, f d₂ = 0 ∧ ∀ d ∈ Set.Icc t₀ c₂, f d = 0 → d₂ ≤ d := by
+      have h_nonzero_interval : ∃ d₂ ∈ Set.Icc t₀ c₂, f d₂ = 0 := by
+        exact ⟨ c₂, ⟨ ht₀.1.2.le, le_rfl ⟩, h2 ⟩;
+      have h_nonzero_interval : IsCompact {d ∈ Set.Icc t₀ c₂ | f d = 0} := by
+        exact CompactIccSpace.isCompact_Icc.of_isClosed_subset ( isClosed_Icc.inter ( isClosed_eq hf continuous_const ) ) fun x hx => hx.1;
+      have := h_nonzero_interval.exists_isLeast;
+      exact Exists.elim ( this ‹_› ) fun x hx => ⟨ x, hx.1.1, hx.1.2, fun d hd₁ hd₂ => hx.2 ⟨ hd₁, hd₂ ⟩ ⟩;
+    grind;
+  obtain ⟨ d₁, d₂, h₁, h₂, h₃, h₄, h₅ ⟩ := h_nonzero_interval; exact ⟨ d₁, d₂, h₁, h₂, ⟨ by linarith, h₅ t₀ ⟨ by linarith, by linarith ⟩ |>.2.1, h₅ t₀ ⟨ by linarith, by linarith ⟩ |>.2.2, fun t ht => h₅ t ht |>.1 ⟩ ⟩ ;
+\end{lstlisting}
+\end{proof}
+\end{lemma}
+
+\section{Sturm Separation Theorem in Lean}
+\label{sec:sst}
+in this section, we present the proof of Sturm Separation Theorem (Theorem~\ref{sst}) in Lean.
+\begin{proof}
+Suppose $y_1$ \textbf{has consecutive zeros at a and b}, we divide our proof into two parts.
+\textbf{Part 1:} We claim that between any consecutive zeros of $y_1$ there exists one zero of $y_2$.
+By contradiction argument we assume that
+\begin{equation}
+  \forall t \in (a, b), y_2 (t) \ne 0 
+  \label{001}
+\end{equation}
+Applying Lemma \ref{lemma3} and \ref{lemma4}, with condition that 
+\begin{equation}
+  y_1 (a) = y_1 (b) =0
+\end{equation}
+We know
+\begin{equation}
+  y_2(a), y_2(b), y_1'(a), y_1'(b) \neq 0
+  \label{002}
+\end{equation}
+Combining Lemma \ref{lemma6} with Equation \ref{001}, it holds that
+\begin{equation}
+  y_2(a)y_2(b) > 0
+\end{equation}
+Then applying Lemma \ref{lemma9} on $y_2$, we may find
+\begin{equation}
+  y_2'(a)y_2'(b) < 0
+\end{equation}
+Finally, simple algebraic calculation leads to
+\begin{equation}
+  W(y_1, y_2)(a) W(y_1, y_2)(b) < 0
+\end{equation}
+By Lemma \ref{lemma10}, $W(y_1, y_2)$ is continuous, Intermediate Value Theorem states that 
+\begin{equation}
+  \exists x \in (a, b), W(y_1, y_2) (x)=0
+\end{equation}
+Which contradicts our assumptions.
+The details of the proof can be found in appendix.
+\begin{lstlisting}[language=Lean, frame=single]
+theorem thm_expelling (y₁ y₂ : ℝ → ℝ) (a b : ℝ)
+    (hy₁ : ContDiff ℝ 1 y₁) (hy₂ : ContDiff ℝ 1 y₂)
+    (hW : ∀ t ∈ Icc a b, wronskian y₁ y₂ t ≠ 0)
+    (hzeros : HasConsecutiveZerosAt y₁ a b) :
+    ∃ c ∈ Ioo a b, y₂ c = 0 := by
+  sorry
+\end{lstlisting}
+\textbf{Part 2:} We claim that between any consecutive zeros of $y_1$ there exists exactly one zero of $y_2$.
+By Part 1, we know that 
+\begin{equation}
+  \exists c \in (a, b), y_2(c) = 0
+  \label{a}
+\end{equation}
+We may use contradiction argument again that suppose 
+\begin{equation}
+  \exists c_1 \in (a, b), c_1 \ne c, y_2(c_1) = 0
+  \label{b}
+\end{equation}
+Without loss of generality we assume 
+\begin{equation}
+  c_1 < c
+  \label{c}
+\end{equation}
+Since it is obviously impossible that 
+\begin{equation}
+  \forall x \in (c_1, c), y_2 (x)=0
+\end{equation}
+Then applying Lemma \ref{lemma12}, we may obtain 
+\begin{equation}
+  \exists (d_1, d_2) \subset (c_1, c), y_2  \textbf{ has consecutive zeros at $d_1$ and $d_2$ }
+\end{equation}
+Combining Lemma \ref{lemma2}, we may apply \textbf{Part 1} to $y_2$ and $y_1$ to obtain that
+\begin{equation}
+  \exists e \in (d_1, d_2) \subset (a, b), y_1 (e) = 0
+\end{equation}
+Which contradicts our assumption that $y_1$ \textbf{has consecutive zeros at a and b}. 
+The details of the proof can be found in appendix.
+\begin{lstlisting}[language=Lean, frame=single]
+theorem conj_complete (y₁ y₂ : ℝ → ℝ) (a b : ℝ)
+    (hy₁ : ContDiff ℝ 1 y₁) (hy₂ : ContDiff ℝ 1 y₂)
+    (hW : ∀ t ∈ Icc a b, wronskian y₁ y₂ t ≠ 0)
+    (hzeros : HasConsecutiveZerosAt y₁ a b) :
+    ∃ c ∈ Ioo a b, y₂ c = 0 ∧
+      ∀ c' ∈ Ioo a b, y₂ c' = 0 → c' = c := by
+  sorry
+\end{lstlisting}
+\end{proof}
+
+\section*{Impact Statement}
+This paper advances the field of Machine Learning by demonstrating AI-assisted formalization of classical mathematical theorems, which has the potential to accelerate the digitization of mathematical knowledge with machine-verifiable rigor. We encourage thoughtful consideration of how AI tools for automated theorem proving can be developed and deployed responsibly to augment human mathematical reasoning while ensuring broad accessibility and rigorous verification.
+
+\bibliographystyle{icml2026}
+\bibliography{Ref}
+
+\iffalse
+\newpage
+\appendix
+\onecolumn
+\section{Lean 4 code}
+We provide the complete Lean 4 code for all the lemmas and theorems stated in the paper, which can be found in the following code snippet. The code is organized in a way that each lemma and theorem corresponds to its counterpart in the paper, allowing readers to easily cross-reference between the formalized proofs and their mathematical statements.
+\begin{lstlisting}[language=Lean, frame=single]
+import Mathlib
+
+noncomputable section
+
+open Set Real
+
+def wronskian (f g : ℝ → ℝ) (t : ℝ) : ℝ :=
+  f t * deriv g t - g t * deriv f t
+
+structure HasConsecutiveZerosAt (f : ℝ → ℝ) (a b : ℝ) : Prop where
+  lt : a < b
+  zero_left : f a = 0
+  zero_right : f b = 0
+  no_zeros : ∀ t ∈ Ioo a b, f t ≠ 0
+
+lemma wronskian_at_zero_left {f g : ℝ → ℝ} {t : ℝ} (hf : f t = 0) :
+    wronskian f g t = -(g t * deriv f t) := by
+  simp [wronskian, hf]
+
+lemma wronskian_antisymm (f g : ℝ → ℝ) (t : ℝ) :
+    wronskian g f t = -(wronskian f g t) := by
+  unfold wronskian; ring
+
+lemma ne_zero_of_wronskian_ne_zero {f g : ℝ → ℝ} {t : ℝ}
+    (hf : f t = 0) (hW : wronskian f g t ≠ 0) : g t ≠ 0 := by
+  exact fun hg => hW <| by simpa [ hf, hg, wronskian ] ;
+
+lemma deriv_ne_zero_of_wronskian_ne_zero {f g : ℝ → ℝ} {t : ℝ}
+    (hf : f t = 0) (hW : wronskian f g t ≠ 0) : deriv f t ≠ 0 := by
+  unfold wronskian at hW; aesop;
+
+lemma pos_or_neg_of_no_zeros {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Ioo a b)) (hne : ∀ t ∈ Ioo a b, f t ≠ 0) :
+    (∀ t ∈ Ioo a b, 0 < f t) ∨ (∀ t ∈ Ioo a b, f t < 0) := by
+  contrapose! hne;
+  have h_ivt : IsConnected (f '' Set.Ioo a b) := by
+    exact ⟨ Set.Nonempty.image _ ⟨ _, hne.1.choose_spec.1 ⟩, isPreconnected_Ioo.image _ hf ⟩;
+  exact h_ivt.Icc_subset ( Set.mem_image_of_mem f hne.1.choose_spec.1 ) ( Set.mem_image_of_mem f hne.2.choose_spec.1 ) ⟨ hne.1.choose_spec.2, hne.2.choose_spec.2 ⟩
+
+lemma mul_pos_of_no_zeros_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Icc a b)) (hne : ∀ t ∈ Icc a b, f t ≠ 0) :
+    0 < f a * f b := by
+  cases lt_or_gt_of_ne ( hne a <| by simp +decide [ hab.le ] ) <;> cases lt_or_gt_of_ne ( hne b <| by simp +decide [ hab.le ] ) <;> simp_all +decide [ mul_pos_iff ];
+  · have h_ivt : ∃ c ∈ Set.Ioo a b, f c = 0 := by
+      apply_rules [ intermediate_value_Ioo ] ; linarith;
+      constructor <;> linarith;
+    exact False.elim <| hne _ h_ivt.choose_spec.1.1.le h_ivt.choose_spec.1.2.le h_ivt.choose_spec.2;
+  · have h_ivt : ∃ c ∈ Set.Ioo a b, f c = 0 := by
+      apply_rules [ intermediate_value_Ioo' ] ; linarith;
+      constructor <;> linarith;
+    exact False.elim <| hne _ h_ivt.choose_spec.1.1.le h_ivt.choose_spec.1.2.le h_ivt.choose_spec.2
+
+lemma deriv_nonneg_of_pos_right {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hfa : f a = 0) (hdf : DifferentiableAt ℝ f a)
+    (hpos : ∀ t ∈ Ioo a b, 0 < f t) : 0 ≤ deriv f a := by
+  have h_deriv_def : Filter.Tendsto (fun h => (f (a + h) - f a) / h) (nhdsWithin 0 (Set.Ioi 0)) (nhds (deriv f a)) := by
+    simpa [ div_eq_inv_mul ] using hdf.hasDerivAt.tendsto_slope_zero_right;
+  refine' le_of_tendsto_of_tendsto tendsto_const_nhds h_deriv_def _;
+  filter_upwards [ Ioo_mem_nhdsGT_of_mem ⟨ le_rfl, sub_pos.mpr hab ⟩ ] with x hx using div_nonneg ( sub_nonneg_of_le <| by linarith [ hpos ( a + x ) ⟨ by linarith [ hx.1 ], by linarith [ hx.2 ] ⟩ ] ) hx.1.le
+
+lemma deriv_nonpos_of_pos_left {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hfb : f b = 0) (hdf : DifferentiableAt ℝ f b)
+    (hpos : ∀ t ∈ Ioo a b, 0 < f t) : deriv f b ≤ 0 := by
+  have h_deriv_b : Filter.Tendsto (fun h => (f (b + h) - f b) / h) (nhdsWithin 0 (Set.Iio 0)) (nhds (deriv f b)) := by
+    simpa [ div_eq_inv_mul ] using hdf.hasDerivAt.tendsto_slope_zero_left;
+  exact le_of_tendsto h_deriv_b ( Filter.eventually_of_mem ( Ioo_mem_nhdsLT <| show 0 > a - b by linarith ) fun x hx => div_nonpos_of_nonneg_of_nonpos ( by linarith [ hpos ( b + x ) ⟨ by linarith [ hx.1 ], by linarith [ hx.2 ] ⟩ ] ) hx.2.le )
+
+lemma deriv_prod_neg_at_consecutive_zeros {f : ℝ → ℝ} {a b : ℝ}
+    (hzeros : HasConsecutiveZerosAt f a b)
+    (hf : Differentiable ℝ f)
+    (hcont : ContinuousOn f (Ioo a b))
+    (ha : deriv f a ≠ 0) (hb : deriv f b ≠ 0) :
+    deriv f a * deriv f b < 0 := by
+  by_cases h_pos : (∀ t ∈ Set.Ioo a b, 0 < f t) ∨ (∀ t ∈ Set.Ioo a b, f t < 0);
+    cases' h_pos with h_pos_case1 h_pos_case2;
+    ·
+      have h_deriv_a_nonneg : 0 ≤ deriv f a := by
+        apply deriv_nonneg_of_pos_right hzeros.lt hzeros.zero_left hf.differentiableAt h_pos_case1;
+      have h_deriv_b_nonpos : deriv f b ≤ 0 := by
+        apply deriv_nonpos_of_pos_left hzeros.lt hzeros.zero_right hf.differentiableAt h_pos_case1;
+      exact mul_neg_of_pos_of_neg ( lt_of_le_of_ne h_deriv_a_nonneg ha.symm ) ( lt_of_le_of_ne h_deriv_b_nonpos hb );
+    ·
+      have h_deriv_a_nonpos : deriv f a ≤ 0 := by
+        have h_deriv_a_nonpos : Filter.Tendsto (fun h => f (a + h) / h) (nhdsWithin 0 (Set.Ioi 0)) (nhds (deriv f a)) := by
+          have h_deriv_a_nonpos : HasDerivAt f (deriv f a) a := by
+            exact hf.differentiableAt.hasDerivAt;
+          rw [ hasDerivAt_iff_tendsto_slope_zero ] at h_deriv_a_nonpos;
+          convert h_deriv_a_nonpos.mono_left <| nhdsWithin_mono _ _ using 2 <;> norm_num [ div_eq_inv_mul, hzeros.zero_left ];
+        exact le_of_tendsto h_deriv_a_nonpos ( Filter.eventually_of_mem ( Ioo_mem_nhdsGT_of_mem ⟨ le_rfl, sub_pos.mpr hzeros.lt ⟩ ) fun x hx => div_nonpos_of_nonpos_of_nonneg ( le_of_lt ( h_pos_case2 _ ⟨ by linarith [ hx.1 ], by linarith [ hx.2, hzeros.lt ] ⟩ ) ) hx.1.le );
+      have h_deriv_b_nonneg : deriv f b ≥ 0 := by
+        have h_deriv_b_nonneg : Filter.Tendsto (fun t => (f t - f b) / (t - b)) (nhdsWithin b (Set.Iio b)) (nhds (deriv f b)) := by
+          have h_deriv_b_nonneg : HasDerivAt f (deriv f b) b := by
+            exact hf.differentiableAt.hasDerivAt;
+          rw [ hasDerivAt_iff_tendsto_slope ] at h_deriv_b_nonneg;
+          simpa [ div_eq_inv_mul ] using h_deriv_b_nonneg.mono_left ( nhdsWithin_mono _ <| by simp +decide );
+        refine' le_of_tendsto_of_tendsto tendsto_const_nhds h_deriv_b_nonneg _;
+        filter_upwards [ Ioo_mem_nhdsLT hzeros.lt ] with t ht using div_nonneg_of_nonpos ( by linarith [ h_pos_case2 t ht, hzeros.zero_right ] ) ( by linarith [ ht.1, ht.2 ] );
+      exact mul_neg_of_neg_of_pos ( lt_of_le_of_ne h_deriv_a_nonpos ha ) ( lt_of_le_of_ne h_deriv_b_nonneg ( Ne.symm hb ) );
+  ·
+    apply False.elim;
+    apply h_pos;
+    apply pos_or_neg_of_no_zeros hzeros.lt hcont;
+    exact hzeros.no_zeros
+
+lemma continuous_wronskian {f g : ℝ → ℝ}
+    (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) :
+    Continuous (wronskian f g) := by
+  exact Continuous.sub ( Continuous.mul ( hf.continuous ) ( hg.continuous_deriv le_rfl ) ) ( Continuous.mul ( hg.continuous ) ( hf.continuous_deriv le_rfl ) )
+
+lemma exists_zero_of_neg_mul {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOn f (Icc a b)) (hsgn : f a * f b < 0) :
+    ∃ c ∈ Ioo a b, f c = 0 := by
+  rw [ mul_neg_iff ] at hsgn;
+  rcases hsgn with h | h <;> [ exact intermediate_value_Ioo' hab.le hf ( by aesop ) ; exact intermediate_value_Ioo hab.le hf ( by aesop ) ]
+
+lemma exists_consecutive_zeros_between {f : ℝ → ℝ} {c₁ c₂ : ℝ}
+    (hf : Continuous f) (hlt : c₁ < c₂) (h1 : f c₁ = 0) (h2 : f c₂ = 0)
+    (hne : ∃ t ∈ Ioo c₁ c₂, f t ≠ 0) :
+    ∃ d₁ d₂, c₁ ≤ d₁ ∧ d₂ ≤ c₂ ∧ HasConsecutiveZerosAt f d₁ d₂ := by
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀ ∈ Set.Ioo c₁ c₂, f t₀ ≠ 0 := hne
+  have h_nonzero_interval : ∃ d₁ d₂, c₁ ≤ d₁ ∧ d₂ ≤ c₂ ∧ d₁ < t₀ ∧ t₀ < d₂ ∧ ∀ t ∈ Set.Ioo d₁ d₂, f t ≠ 0 ∧ f d₁ = 0 ∧ f d₂ = 0 := by
+    obtain ⟨d₁, hd₁⟩ : ∃ d₁ ∈ Set.Icc c₁ t₀, f d₁ = 0 ∧ ∀ d ∈ Set.Icc c₁ t₀, f d = 0 → d ≤ d₁ := by
+      have h_nonzero_interval : IsCompact {d ∈ Set.Icc c₁ t₀ | f d = 0} := by
+        exact CompactIccSpace.isCompact_Icc.of_isClosed_subset ( isClosed_Icc.inter ( isClosed_eq hf continuous_const ) ) fun x hx => hx.1;
+      have := h_nonzero_interval.exists_isGreatest;
+      exact Exists.elim ( this ⟨ c₁, ⟨ le_rfl, ht₀.1.1.le ⟩, h1 ⟩ ) fun x hx => ⟨ x, hx.1.1, hx.1.2, fun d hd hd' => hx.2 ⟨ hd, hd' ⟩ ⟩;
+    obtain ⟨d₂, hd₂⟩ : ∃ d₂ ∈ Set.Icc t₀ c₂, f d₂ = 0 ∧ ∀ d ∈ Set.Icc t₀ c₂, f d = 0 → d₂ ≤ d := by
+      have h_nonzero_interval : ∃ d₂ ∈ Set.Icc t₀ c₂, f d₂ = 0 := by
+        exact ⟨ c₂, ⟨ ht₀.1.2.le, le_rfl ⟩, h2 ⟩;
+      have h_nonzero_interval : IsCompact {d ∈ Set.Icc t₀ c₂ | f d = 0} := by
+        exact CompactIccSpace.isCompact_Icc.of_isClosed_subset ( isClosed_Icc.inter ( isClosed_eq hf continuous_const ) ) fun x hx => hx.1;
+      have := h_nonzero_interval.exists_isLeast;
+      exact Exists.elim ( this ‹_› ) fun x hx => ⟨ x, hx.1.1, hx.1.2, fun d hd₁ hd₂ => hx.2 ⟨ hd₁, hd₂ ⟩ ⟩;
+    grind;
+  obtain ⟨ d₁, d₂, h₁, h₂, h₃, h₄, h₅ ⟩ := h_nonzero_interval; exact ⟨ d₁, d₂, h₁, h₂, ⟨ by linarith, h₅ t₀ ⟨ by linarith, by linarith ⟩ |>.2.1, h₅ t₀ ⟨ by linarith, by linarith ⟩ |>.2.2, fun t ht => h₅ t ht |>.1 ⟩ ⟩ ;
+
+theorem thm_expelling (y₁ y₂ : ℝ → ℝ) (a b : ℝ)
+    (hy₁ : ContDiff ℝ 1 y₁) (hy₂ : ContDiff ℝ 1 y₂)
+    (hW : ∀ t ∈ Icc a b, wronskian y₁ y₂ t ≠ 0)
+    (hzeros : HasConsecutiveZerosAt y₁ a b) :
+    ∃ c ∈ Ioo a b, y₂ c = 0 := by
+  by_contra h_contra
+  have h1 : y₂ a ≠ 0 ∧ y₂ b ≠ 0 := by
+    exact ⟨ fun h => hW a ⟨ le_rfl, hzeros.lt.le ⟩ <| by unfold wronskian; simp +decide [ h, hzeros.zero_left ], fun h => hW b ⟨ hzeros.lt.le, le_rfl ⟩ <| by unfold wronskian; simp +decide [ h, hzeros.zero_right ] ⟩ ;
+  have h2 : deriv y₁ a ≠ 0 ∧ deriv y₁ b ≠ 0 := by
+    exact ⟨ fun h => hW a ⟨ le_rfl, hzeros.lt.le ⟩ <| by unfold wronskian; simp +decide [ h, hzeros.zero_left ], fun h => hW b ⟨ hzeros.lt.le, le_rfl ⟩ <| by unfold wronskian; simp +decide [ h, hzeros.zero_right ] ⟩
+  have h3 : y₂ a * y₂ b > 0 := by
+    apply mul_pos_of_no_zeros_Icc hzeros.lt hy₂.continuous.continuousOn;
+    intro t ht; cases eq_or_lt_of_le ht.1 <;> cases eq_or_lt_of_le ht.2 <;> aesop;
+  have h4 : deriv y₁ a * deriv y₁ b < 0 := by
+    apply_rules [ deriv_prod_neg_at_consecutive_zeros ];
+    · fun_prop;
+    · exact hy₁.continuous.continuousOn;
+    · tauto;
+    · tauto
+  have h5 : wronskian y₁ y₂ a * wronskian y₁ y₂ b < 0 := by
+    simp_all +decide [ wronskian ];
+    rw [ hzeros.zero_left, hzeros.zero_right ] ; nlinarith;
+  have h6 : ∃ γ ∈ Set.Ioo a b, wronskian y₁ y₂ γ = 0 := by
+    apply exists_zero_of_neg_mul; exact hzeros.lt; exact ( continuous_wronskian hy₁ hy₂ |> Continuous.continuousOn ) ; exact h5;
+  have h7 : False := by
+    exact hW _ ⟨ h6.choose_spec.1.1.le, h6.choose_spec.1.2.le ⟩ h6.choose_spec.2
+  exact h7
+
+theorem conj_complete (y₁ y₂ : ℝ → ℝ) (a b : ℝ)
+    (hy₁ : ContDiff ℝ 1 y₁) (hy₂ : ContDiff ℝ 1 y₂)
+    (hW : ∀ t ∈ Icc a b, wronskian y₁ y₂ t ≠ 0)
+    (hzeros : HasConsecutiveZerosAt y₁ a b) :
+    ∃ c ∈ Ioo a b, y₂ c = 0 ∧
+      ∀ c' ∈ Ioo a b, y₂ c' = 0 → c' = c := by
+  obtain ⟨c₁, hc₁⟩ : ∃ c₁ ∈ Set.Ioo a b, y₂ c₁ = 0 := by
+    apply_rules [ thm_expelling ];
+  refine' ⟨ c₁, hc₁.1, hc₁.2, _ ⟩;
+  intro c' hc' hc'_zero
+  by_contra h_neq;
+  wlog h_lt : c₁ < c' generalizing c₁ c';
+  · grind;
+  ·
+    obtain ⟨d₁, d₂, hd₁d₂⟩ : ∃ d₁ d₂, c₁ ≤ d₁ ∧ d₂ ≤ c' ∧ HasConsecutiveZerosAt y₂ d₁ d₂ := by
+      apply exists_consecutive_zeros_between (hy₂.continuous) h_lt hc₁.right hc'_zero;
+      by_cases h_zero : ∀ t ∈ Set.Ioo c₁ c', y₂ t = 0;
+      · have h_wronskian_zero : ∀ t ∈ Set.Ioo c₁ c', wronskian y₁ y₂ t = 0 := by
+          intros t ht
+          have h_deriv_zero : deriv y₂ t = 0 := by
+            exact HasDerivAt.deriv ( HasDerivAt.congr_of_eventuallyEq ( hasDerivAt_const _ _ ) ( Filter.eventuallyEq_of_mem ( Ioo_mem_nhds ht.1 ht.2 ) fun x hx => h_zero x hx ) );
+          unfold wronskian; aesop;
+        exact absurd ( h_wronskian_zero ( ( c₁ + c' ) / 2 ) ⟨ by linarith, by linarith ⟩ ) ( hW _ ⟨ by linarith [ hc₁.1.1, hc₁.1.2, hc'.1, hc'.2 ], by linarith [ hc₁.1.1, hc₁.1.2, hc'.1, hc'.2 ] ⟩ );
+      · exact by push_neg at h_zero; exact h_zero;
+    obtain ⟨e, he⟩ : ∃ e ∈ Set.Ioo d₁ d₂, y₁ e = 0 := by
+      apply thm_expelling y₂ y₁ d₁ d₂ hy₂ hy₁;
+      · intros t ht; exact (by
+        exact fun h => hW t ⟨ by linarith [ ht.1, hc₁.1.1 ], by linarith [ ht.2, hc'.2 ] ⟩ ( by unfold wronskian at *; linarith ));
+      · exact hd₁d₂.2.2;
+    exact hzeros.no_zeros e ⟨ by linarith [ he.1.1, hc₁.1.1 ], by linarith [ he.1.2, hc'.2 ] ⟩ he.2
+end
+\end{lstlisting}
+\fi
+\end{document}
+
+% This document was modified from the file originally made available by
+% Pat Langley and Andrea Danyluk for ICML-2K. This version was created
+% by Iain Murray in 2018, and modified by Alexandre Bouchard in
+% 2019 and 2021 and by Csaba Szepesvari, Gang Niu and Sivan Sabato in 2022.
+% Modified again in 2023 and 2024 by Sivan Sabato and Jonathan Scarlett.
+% Previous contributors include Dan Roy, Lise Getoor and Tobias
+% Scheffer, which was slightly modified from the 2010 version by
+% Thorsten Joachims & Johannes Fuernkranz, slightly modified from the
+% 2009 version by Kiri Wagstaff and Sam Roweis's 2008 version, which is
+% slightly modified from Prasad Tadepalli's 2007 version which is a
+% lightly changed version of the previous year's version by Andrew
+% Moore, which was in turn edited from those of Kristian Kersting and
+% Codrina Lauth. Alex Smola contributed to the algorithmic style files.
