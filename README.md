@@ -12,9 +12,9 @@ form that drops the classical ODE hypothesis.
 
 
 
-\- `thm\_expelling` — if `y₁` has consecutive zeros at `a < b` and `W(y₁, y₂)`
+\- `thm\_expelling` — if `y₁` has consecutive zeros at `a < b` and `W(y₁, y₂)` never
 
-&#x20; never vanishes on `\[a, b]`, then `y₂` vanishes somewhere in `(a, b)`.
+&#x20; vanishes on `\[a, b]`, then `y₂` vanishes somewhere in `(a, b)`.
 
 \- `conj\_complete` — that zero is unique in `(a, b)`.
 
@@ -34,11 +34,11 @@ non-vanishing Wronskian on `\[a, b]` — strictly weaker hypotheses.
 
 
 
-Sketch: if `y₂` had no zero it would keep its sign, so `y₂ a \* y₂ b > 0`; consecutive
+Sketch: if `y₂` had no zero it would keep its sign, so `y₂ a \* y₂ b > 0`;
 
-zeros force `y₁' a \* y₁' b < 0`; hence `W(a) \* W(b) < 0` and continuity of `W`
+consecutive zeros force `y₁' a \* y₁' b < 0`; hence `W(a) \* W(b) < 0`, and
 
-gives a zero inside `(a, b)`, contradicting the hypothesis.
+continuity of `W` gives a zero inside `(a, b)`, contradicting the hypothesis.
 
 
 
@@ -50,9 +50,27 @@ gives a zero inside `(a, b)`, contradicting the hypothesis.
 
 |---|---|
 
+| `MainTheorem.lean` | Formalization: definitions, 12 lemmas, 2 theorems |
+
 | `RequestProject/SturmSeparation.lean` | Problem specification submitted to the prover |
 
-| `MainTheorem.lean` | Formalization: definitions, 12 lemmas, 2 theorems |
+| `paper/` | Technical report (PDF) and LaTeX source |
+
+
+
+\## Paper
+
+
+
+\[Technical report (PDF)](paper/MaZiteng-Sturm-Separation-Lean4.pdf) —
+
+\*An AI-Assisted Formalization of the Sturm Separation Theorem in Lean 4\*
+
+
+
+The report documents the formalization, the LLM-assisted proof workflow, and a
+
+taxonomy of the failure modes encountered.
 
 
 
@@ -62,7 +80,8 @@ gives a zero inside `(a, b)`, contradicting the hypothesis.
 
 ```bash
 
-lake exe cache get
+lake exe cache get   # fetch prebuilt Mathlib oleans
 
 lake build
+
 
